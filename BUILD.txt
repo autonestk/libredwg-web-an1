@@ -1,0 +1,26 @@
+LibreDWG WebAssembly build "0.7.15-an1" (modified version, 2026-11-21)
+License: GPL-3.0-or-later (same as upstream)
+
+Base    : @mlightcad/libredwg-web v0.7.15 (commit 18588818), which contains the full LibreDWG source.
+          Original source copy: /tools/vendor/libredwg-web-0.7.15/source/libredwg-web-0.7.15-source.tar.gz
+          Upstream: https://github.com/mlightcad/libredwg-web/tree/v0.7.15
+Changes : libredwg-web-0.7.15-an1.patch (this folder) - that is everything we changed.
+          1) src/bits.c  bit_read_H: accept handles up to 8 bytes (was sizeof(pointer) = 4 on wasm32)
+          2) src/bits.c  bit_read_UMC: read up to 10 bytes (was 8) so 64-bit handle offsets in the object map parse
+          3) src/out_dxf.c: the DXF "999" comment says "LibreDWG 0.13.3.7825.246_0c9ab+an1" to mark the modified build
+Why     : DWG files whose object handles are longer than 4 bytes could not be read in the browser build.
+
+How to build (Linux, Emscripten 7.0.0, autoconf/automake/libtool):
+  tar xf libredwg-web-0.7.15-source.tar.gz && cd libredwg-web-0.7.15
+  patch -p1 < libredwg-web-0.7.15-an1.patch
+  sh ./autogen.sh
+  mkdir build-wasm && cd build-wasm
+  emconfigure ../configure CFLAGS="-O2 -sUSE_ZLIB=1 -DNDEBUG" CC=emcc --enable-release --enable-debug \
+      --disable-docs --disable-write --disable-python --disable-bindings --disable-shared --disable-json
+  emmake make
+  em++ ../bindings/javascript/embind/*.cpp src/*.o -O2 -lembind -std=c++17 -Isrc -I../src -I../include \
+      -o libredwg-web.js -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=1GB -s MAXIMUM_MEMORY=4GB -s MALLOC=mimalloc \
+      -s EXPORT_ES6=1 -s MODULARIZE=1 -s EXPORT_NAME="createModule" \
+      -sEXPORTED_RUNTIME_METHODS=FS,ENV,ccall,cwrap,UTF8ToString,stringToNewUTF8,setValue
+Output  : ../wasm/libredwg-web.js, ../wasm/libredwg-web.wasm
+(These are the upstream package.json build:prepare / build:obj / build:wasm commands; only "emcc" -> "em++" at the link step.)
