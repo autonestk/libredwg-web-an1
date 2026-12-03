@@ -31,3 +31,5 @@ Why: DWG files whose object handles are longer than 4 bytes could not be read in
 바꾼 것은 위 3가지가 전부이며, 내용은 `libredwg-web-0.7.15-an1.patch`, 빌드 방법은 `BUILD.txt` 에 있습니다.
 
 LibreDWG is free software by the Free Software Foundation; libredwg-web by mlightcad. All original copyright and license notices are retained in the upstream source.
+
+Write-up of the fix: [A 4-byte check that stopped DWG files from opening in a WebAssembly build of LibreDWG](https://dev.to/autonestk/a-4-byte-check-that-stopped-dwg-files-from-opening-in-a-webassembly-build-of-libredwg-2b7g)
